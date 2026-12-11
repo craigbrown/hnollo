@@ -8,7 +8,7 @@ export interface Preferences {
   historyLayout: "large" | "compact";
   savedLayout?: "large" | "compact";
   textSize: "small" | "medium" | "large";
-  twitterDisplay: "embedded" | "previews";
+  twitterDisplay: "embedded" | "card" | "previews";
   youtubeDisplay: "embedded" | "previews";
   dimRead: boolean;
 }
@@ -39,7 +39,7 @@ const defaults: Preferences = {
   layout: "large",
   historyLayout: "compact",
   textSize: "medium",
-  twitterDisplay: "embedded",
+  twitterDisplay: "card",
   youtubeDisplay: "embedded",
   dimRead: true,
 };
@@ -156,7 +156,7 @@ export function parseState(raw: string | null): ReaderState {
         textSize: ["small", "medium", "large"].includes(p.textSize)
           ? p.textSize
           : defaults.textSize,
-        twitterDisplay: ["embedded", "previews"].includes(p.twitterDisplay)
+        twitterDisplay: ["embedded", "card", "previews"].includes(p.twitterDisplay)
           ? p.twitterDisplay
           : defaults.twitterDisplay,
         youtubeDisplay: ["embedded", "previews"].includes(p.youtubeDisplay)

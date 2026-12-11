@@ -62,7 +62,9 @@ export function Post({
         <a className="post-title" href={`#/item/${item.id}`}>
           {title}
         </a>
-        {!compact && url && <LinkCard key={url} item={item} title={title} />}
+        {!compact && url && (
+          <LinkCard key={url} item={item} title={title} detail={detail} />
+        )}
         {detail && item.text && (
           <div className="story-text">
             <RichText html={item.text} />

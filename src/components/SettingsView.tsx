@@ -109,6 +109,7 @@ export function SettingsView() {
             })}
           >
             <option value="embedded">Embedded</option>
+            <option value="card">Card</option>
             <option value="previews">Link preview</option>
           </select>
           <ChevronRight size={15} />

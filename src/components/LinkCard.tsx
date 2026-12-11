@@ -7,6 +7,7 @@ import type { LinkPreview } from "../previews";
 import { useScrollSurface } from "./ScrollSurface";
 import { tweetId } from "../tweets";
 import { TweetEmbed } from "./TweetEmbed";
+import { XPostCard } from "./XPostCard";
 import { youtubeVideo } from "../youtube";
 import { YouTubeEmbed } from "./YouTubeEmbed";
 
@@ -26,7 +27,11 @@ export function previewImage(raw?: string): string | undefined {
   const video = youtubeVideo(url.href);
   if (video) return `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
 }
-export function LinkCard({ item, title }: { item: HNItem; title: string }) {
+export function LinkCard({ item, title, detail }: {
+  item: HNItem;
+  title: string;
+  detail: boolean;
+}) {
   const { twitterDisplay, youtubeDisplay } = useReader().preferences;
   const id = tweetId(item.url);
   const video = youtubeVideo(item.url);
@@ -41,6 +46,15 @@ export function LinkCard({ item, title }: { item: HNItem; title: string }) {
         start={video.start}
         title={title}
         onFailure={failVideo}
+        fallback={<PreviewCard item={item} title={title} discover={false} />}
+      />
+    );
+  if (twitterDisplay === "card" && id && failedTweet !== id)
+    return (
+      <XPostCard
+        id={id}
+        detail={detail}
+        onFailure={failEmbed}
         fallback={<PreviewCard item={item} title={title} discover={false} />}
       />
     );
