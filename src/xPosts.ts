@@ -32,6 +32,29 @@ export interface XArticle {
   blocks: { type: "heading" | "paragraph" | "bullet" | "number"; text: string }[];
 }
 
+/**
+ * The address of an X post, profile or search link on a Nitter instance, if
+ * the link is to X and an instance is set.
+ */
+export function nitterUrl(raw: string | undefined, instance: string) {
+  if (!instance) return;
+  try {
+    const url = new URL(raw ?? "");
+    if (!/^https?:$/.test(url.protocol) ||
+        !/^(?:(?:www|mobile|m)\.)?(?:twitter\.com|x\.com)$/.test(url.hostname))
+      return;
+    return `https://${instance}${url.pathname}${url.search}`;
+  } catch {
+    return;
+  }
+}
+
+/** Whether a value is a plausible host name, with an optional port, for a Nitter instance. */
+export function isNitterInstance(value: string) {
+  return /^(?=[^:]{1,253}(?::|$))(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(?::\d{1,5})?$/i
+    .test(value);
+}
+
 // X's API needs paid keys, and Nitter instances don't send CORS headers and sit
 // behind bot checks, so neither can be read from the browser. FxTwitter's public
 // API can, and includes the full text of long posts and articles.

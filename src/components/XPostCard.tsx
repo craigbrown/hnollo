@@ -10,16 +10,20 @@ import {
   Play,
   Repeat2,
 } from "lucide-react";
-import { getXPost } from "../xPosts";
+import { getXPost, nitterUrl } from "../xPosts";
 import type { XArticle, XPost } from "../xPosts";
 import { number, timeAgo } from "../utils";
 import { useScrollSurface } from "./ScrollSurface";
 
 type Link = (path: string) => string;
 
-/** Shows a post on X as a card, with its full text one tap away. */
-export function XPostCard({ id, detail, fallback, onFailure }: {
+/**
+ * Shows a post on X as a card, with its full text one tap away. Links open on
+ * the chosen Nitter instance, or on X if none is set.
+ */
+export function XPostCard({ id, instance, detail, fallback, onFailure }: {
   id: string;
+  instance: string;
   detail: boolean;
   fallback: ReactNode;
   onFailure: () => void;
@@ -48,7 +52,8 @@ export function XPostCard({ id, detail, fallback, onFailure }: {
   }, [active, id, post, onFailure]);
 
   if (!post) return <div ref={root} className="x-post-pending">{fallback}</div>;
-  const link: Link = (path) => `https://x.com${path}`;
+  const site = instance || "x.com";
+  const link: Link = (path) => `https://${site}${path}`;
   const postUrl = link(`/${post.handle}/status/${post.id}`);
   const lines = detail ? 12 : 6;
   return (
@@ -56,7 +61,7 @@ export function XPostCard({ id, detail, fallback, onFailure }: {
       <PostHeader post={post} link={link} />
       {post.text && (
         <Expandable lines={lines} label="Show full post">
-          {linkify(post.text, link)}
+          {linkify(post.text, link, instance)}
         </Expandable>
       )}
       {post.media.length > 0 && <Media post={post} href={postUrl} />}
@@ -66,6 +71,7 @@ export function XPostCard({ id, detail, fallback, onFailure }: {
           href={postUrl}
           lines={lines}
           link={link}
+          instance={instance}
         />
       )}
       {post.quote && (
@@ -73,7 +79,7 @@ export function XPostCard({ id, detail, fallback, onFailure }: {
           <PostHeader post={post.quote} link={link} compact />
           {post.quote.text && (
             <Expandable lines={4} label="Show full post">
-              {linkify(post.quote.text, link)}
+              {linkify(post.quote.text, link, instance)}
             </Expandable>
           )}
         </div>
@@ -101,9 +107,9 @@ export function XPostCard({ id, detail, fallback, onFailure }: {
           href={postUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="View post and replies on X"
+          aria-label={`View post and replies on ${site}`}
         >
-          <span>x.com</span>
+          <span>{site}</span>
           <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
         </a>
       </div>
@@ -201,11 +207,12 @@ function Expandable({ lines, label, className = "", children }: {
   );
 }
 
-function Article({ article, href, lines, link }: {
+function Article({ article, href, lines, link, instance }: {
   article: XArticle;
   href: string;
   lines: number;
   link: Link;
+  instance: string;
 }) {
   let count = 0;
   return (
@@ -223,7 +230,7 @@ function Article({ article, href, lines, link }: {
           const marker = block.type === "bullet" ? "• "
             : block.type === "number" ? `${count}. `
             : "";
-          return <p key={index}>{marker}{linkify(block.text, link)}</p>;
+          return <p key={index}>{marker}{linkify(block.text, link, instance)}</p>;
         })}
       </Expandable>
     </div>
@@ -265,8 +272,9 @@ function Media({ post, href }: { post: XPost; href: string }) {
   );
 }
 
-// Links URLs, @mentions and #hashtags in a post.
-function linkify(text: string, link: Link) {
+// Links URLs, @mentions and #hashtags in a post. Links to X open on the
+// Nitter instance when one is set, like the rest of the card.
+function linkify(text: string, link: Link, instance: string) {
   const parts: ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(
@@ -282,6 +290,7 @@ function linkify(text: string, link: Link) {
     if (part.startsWith("@")) href = link(`/${part.slice(1)}`);
     else if (part.startsWith("#")) href = link(`/search?q=${encodeURIComponent(part)}`);
     else {
+      href = nitterUrl(part, instance) ?? part;
       label = part.replace(/^https?:\/\/(?:www\.)?/, "");
       if (label.length > 40) label = `${label.slice(0, 39)}…`;
     }

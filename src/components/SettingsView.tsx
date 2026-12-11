@@ -4,16 +4,19 @@ import {
   Eye,
   Moon,
   Paintbrush,
+  Server,
   ShieldCheck,
   Smartphone,
   Type,
   Twitter,
   Youtube,
 } from "lucide-react";
+import { useState } from "react";
 import { version } from "../../package.json";
 import { GitHubIcon } from "./Icons";
 import { reader, useReader } from "../store";
 import type { Preferences } from "../store";
+import { isNitterInstance } from "../xPosts";
 
 const releaseVersion = import.meta.env.VITE_APP_VERSION?.trim() || version;
 const buildNumber = import.meta.env.VITE_BUILD_NUMBER;
@@ -114,6 +117,7 @@ export function SettingsView() {
           </select>
           <ChevronRight size={15} />
         </label>
+        <NitterInstanceRow />
         <label className="settings-row settings-picker">
           <span className="settings-icon red">
             <Youtube size={18} />
@@ -191,5 +195,37 @@ export function SettingsView() {
         Hnollo is an unofficial HN client in the style of Apollo. Not affiliated with Hacker News or Apollo.
       </p>
     </div>
+  );
+}
+
+function NitterInstanceRow() {
+  const saved = useReader().preferences.nitterInstance;
+  const [value, setValue] = useState(saved);
+  // Accept a pasted address, keeping only its host.
+  const host = value.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+  const valid = !host || isNitterInstance(host);
+  return (
+    <label className="settings-row settings-text">
+      <span className="settings-icon slate">
+        <Server size={18} />
+      </span>
+      <span>Nitter instance</span>
+      <input
+        aria-label="Nitter instance"
+        aria-invalid={!valid}
+        value={value}
+        placeholder="None"
+        inputMode="url"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        onChange={(event) => setValue(event.target.value)}
+        onBlur={() => {
+          if (!valid) return setValue(saved);
+          setValue(host.toLowerCase());
+          reader.setPreferences({ nitterInstance: host.toLowerCase() });
+        }}
+      />
+    </label>
   );
 }

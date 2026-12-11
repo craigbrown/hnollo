@@ -717,6 +717,19 @@ a:active {
   outline-offset: -3px;
   border-radius: 6px;
 }
+.settings-text input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  font-size: 14px;
+  text-align: right;
+  outline-offset: -2px;
+}
+.settings-text input[aria-invalid="true"] {
+  color: #ff3b30;
+}
 .settings-value {
   margin-left: auto;
   color: var(--secondary);

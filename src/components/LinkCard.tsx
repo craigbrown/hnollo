@@ -8,6 +8,7 @@ import { useScrollSurface } from "./ScrollSurface";
 import { tweetId } from "../tweets";
 import { TweetEmbed } from "./TweetEmbed";
 import { XPostCard } from "./XPostCard";
+import { nitterUrl } from "../xPosts";
 import { youtubeVideo } from "../youtube";
 import { YouTubeEmbed } from "./YouTubeEmbed";
 
@@ -32,7 +33,7 @@ export function LinkCard({ item, title, detail }: {
   title: string;
   detail: boolean;
 }) {
-  const { twitterDisplay, youtubeDisplay } = useReader().preferences;
+  const { twitterDisplay, nitterInstance, youtubeDisplay } = useReader().preferences;
   const id = tweetId(item.url);
   const video = youtubeVideo(item.url);
   const [failedTweet, setFailedTweet] = useState<string>();
@@ -53,6 +54,7 @@ export function LinkCard({ item, title, detail }: {
     return (
       <XPostCard
         id={id}
+        instance={nitterInstance}
         detail={detail}
         onFailure={failEmbed}
         fallback={<PreviewCard item={item} title={title} discover={false} />}
@@ -105,15 +107,16 @@ function PreviewCard({ item, title, discover = true }: {
   const image = !failed ? (knownImage ?? metadata?.image) : undefined;
   const directImage = image === url;
   const appPath = hnPath(url);
+  const nitter = nitterUrl(url, useReader().preferences.nitterInstance);
   return (
     <a
       ref={ref}
       className={`link-card ${directImage ? "image-post" : ""}`}
-      href={appPath ?? url}
+      href={appPath ?? nitter ?? url}
       target={appPath ? undefined : "_blank"}
       rel={appPath ? undefined : "noopener noreferrer"}
       onClick={() => reader.markPost(item)}
-      aria-label={`Read article on ${domain(url)}`}
+      aria-label={`Read article on ${domain(nitter ?? url)}`}
     >
       {image && (
         <div className="link-card-image">
@@ -128,7 +131,7 @@ function PreviewCard({ item, title, discover = true }: {
       )}
       {!directImage && (
         <div className="link-card-caption">
-          <span className="link-card-publisher">{domain(url)}</span>
+          <span className="link-card-publisher">{domain(nitter ?? url)}</span>
           <span className="link-card-title">{metadata?.title || title}</span>
           {metadata?.description && (
             <span className="link-card-description">

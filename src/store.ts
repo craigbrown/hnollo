@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { HNItem } from "./types";
+import { isNitterInstance } from "./xPosts";
 
 export const STORAGE_KEY = "hnollo:v1";
 export interface Preferences {
@@ -9,6 +10,8 @@ export interface Preferences {
   savedLayout?: "large" | "compact";
   textSize: "small" | "medium" | "large";
   twitterDisplay: "embedded" | "card" | "previews";
+  /** Host of the Nitter instance X links open on, or empty to open them on X. */
+  nitterInstance: string;
   youtubeDisplay: "embedded" | "previews";
   dimRead: boolean;
 }
@@ -40,6 +43,7 @@ const defaults: Preferences = {
   historyLayout: "compact",
   textSize: "medium",
   twitterDisplay: "card",
+  nitterInstance: "",
   youtubeDisplay: "embedded",
   dimRead: true,
 };
@@ -159,6 +163,10 @@ export function parseState(raw: string | null): ReaderState {
         twitterDisplay: ["embedded", "card", "previews"].includes(p.twitterDisplay)
           ? p.twitterDisplay
           : defaults.twitterDisplay,
+        nitterInstance: typeof p.nitterInstance === "string" &&
+            isNitterInstance(p.nitterInstance)
+          ? p.nitterInstance
+          : defaults.nitterInstance,
         youtubeDisplay: ["embedded", "previews"].includes(p.youtubeDisplay)
           ? p.youtubeDisplay
           : defaults.youtubeDisplay,

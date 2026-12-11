@@ -16,6 +16,7 @@ import { newCommentCount, reader, useReader } from "../store";
 import { RichText } from "./Common";
 import { peekItem } from "../api";
 import { LinkCard } from "./LinkCard";
+import { nitterUrl } from "../xPosts";
 
 export function Post({
   item,
@@ -37,6 +38,7 @@ export function Post({
   const compact = !detail && (layout ?? state.preferences.layout) === "compact";
   const newCount = newCommentCount(item, state.discussions[item.id]);
   const url = safeUrl(item.url);
+  const original = hnPath(url) ?? nitterUrl(url, state.preferences.nitterInstance) ?? url;
   const title = decode(item.title);
   return (
     <article
@@ -144,7 +146,7 @@ export function Post({
           <div className="post-detail-tools">
             {url && (
               <a
-                href={hnPath(url) ?? url}
+                href={original}
                 target={hnPath(url) ? undefined : "_blank"}
                 rel={hnPath(url) ? undefined : "noopener noreferrer"}
                 onClick={() => reader.markPost(item)}
