@@ -9,6 +9,11 @@ export function timeAgo(time?: number) {
   if (seconds < 31536000) return `${Math.floor(seconds / 604800)}w`;
   return `${Math.floor(seconds / 31536000)}y`;
 }
+/** Whether it is Christmas Day in the reader's time zone. */
+export function isChristmasDay() {
+  const today = new Date();
+  return today.getMonth() === 11 && today.getDate() === 25;
+}
 export function number(value: number | null | undefined = 0) {
   value = value ?? 0;
   return value >= 10000

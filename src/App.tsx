@@ -34,7 +34,7 @@ import type { HNItem, Feed, UserSection, StoryOrder, TopPeriod, UserActivity } f
 import { feeds, topPeriods, feedPath } from "./types";
 import { peekItem, seedItems } from "./api";
 import { reader, useReader } from "./store";
-import { appPostUrl, appUserUrl, decode, itemUrl, number, userPath, userUrl } from "./utils";
+import { appPostUrl, appUserUrl, decode, isChristmasDay, itemUrl, number, userPath, userUrl } from "./utils";
 import { Sheet, PopoverMenu } from "./components/Common";
 import { FeedView, LibraryView } from "./components/FeedView";
 import { SearchView } from "./components/SearchView";
@@ -408,7 +408,7 @@ function TabContent({ hash, active, preview = false, tabId, destinations }: {
         event.preventDefault();
         nav(href);
       }}
-      className={`app-shell text-${state.preferences.textSize} ${state.preferences.dimRead ? "dim-read" : ""} ${route.type === "privacy" ? "privacy-screen" : ""}`}
+      className={`app-shell text-${state.preferences.textSize} ${state.preferences.dimRead ? "dim-read" : ""} ${isChristmasDay() ? "christmas" : ""} ${route.type === "privacy" ? "privacy-screen" : ""}`}
     >
       {route.type !== "privacy" && (
         <header className="navigation-bar">

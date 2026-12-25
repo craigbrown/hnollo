@@ -1344,6 +1344,21 @@ a:active {
 .dim-read .post-read .post-actions {
   opacity: 0.85;
 }
+.christmas {
+  --christmas-red: #d92c2c;
+  --christmas-green: #1c8a48;
+}
+:root[data-theme="dark"] .christmas {
+  --christmas-red: #ff5a52;
+  --christmas-green: #3cc070;
+}
+.christmas .post:not(.post-detail) .score-arrow {
+  color: var(--christmas-red);
+}
+/* Profiles mix posts with comments, so count only the posts. */
+.christmas .post:nth-child(even of .post) .score-arrow {
+  color: var(--christmas-green);
+}
 .post.compact {
   display: flex;
   align-items: flex-start;
