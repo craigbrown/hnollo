@@ -96,7 +96,7 @@ export function Post({
                 </span>
               )}
               <span title={`${item.score ?? 0} points`}>
-                <ArrowUp size={15} strokeWidth={1.2} />
+                <ArrowUp className="score-arrow" size={15} strokeWidth={1.2} />
                 {number(item.score)}
               </span>
               <a
